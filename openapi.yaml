@@ -1,0 +1,2113 @@
+openapi: 3.1.0
+info:
+  title: PWHL Data API
+  description: |
+    Unofficial API reference for the Professional Women's Hockey League (PWHL) data sources.
+    Based on the [PWHL-Data-Reference](https://github.com/IsabelleLefebvre97/PWHL-Data-Reference) project.
+
+    There are two primary API sources:
+    - **HockeyTech/LeagueStat API** — historical data and statistics
+    - **Firebase API** — real-time/live game data
+  version: 1.0.0
+  license:
+    name: MIT
+
+servers:
+  - url: https://lscluster.hockeytech.com
+    description: HockeyTech / LeagueStat API
+  - url: https://leaguestat-b9523.firebaseio.com
+    description: Firebase real-time API
+
+tags:
+  - name: Seasons
+    description: Season information
+  - name: Schedule
+    description: Game schedule data
+  - name: Teams
+    description: Team information, rosters, and standings
+  - name: Skaters
+    description: Skater statistics
+  - name: Goalies
+    description: Goalie statistics
+  - name: Player Details
+    description: Individual player profiles and stats
+  - name: League Leaders
+    description: Top scorers, leading skaters/goalies
+  - name: Players
+    description: Streaks, transactions, and search
+  - name: Games
+    description: Game previews, clocks, play-by-play, and summaries
+  - name: Playoffs
+    description: Playoff bracket information
+  - name: Bootstrap
+    description: Bootstrap configuration data
+  - name: Firebase - Live Data
+    description: Real-time game data from Firebase
+  - name: Firebase - Clock
+    description: Real-time clock data from Firebase
+  - name: Firebase - Events
+    description: Real-time game event data from Firebase
+  - name: Mobile Site
+    description: Formatted mobile site pages
+  - name: Media Access
+    description: Media reports and formatted data
+
+paths:
+  # ──────────────────────────────────────────────
+  # HockeyTech API
+  # ──────────────────────────────────────────────
+
+  /feed/index.php#seasons:
+    get:
+      operationId: getSeasons
+      summary: Get all PWHL seasons
+      tags: [Seasons]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: seasons
+      responses:
+        '200':
+          description: List of all PWHL seasons
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#seasonSchedule:
+    get:
+      operationId: getSeasonSchedule
+      summary: Get full game schedule for a season
+      tags: [Schedule]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: schedule
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Season game schedule
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#teamSchedule:
+    get:
+      operationId: getTeamSchedule
+      summary: Get game schedule for a specific team and season
+      tags: [Schedule]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewfeed
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: schedule
+        - name: team
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Team ID
+          example: 3
+        - name: season
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Season ID
+          example: 5
+        - name: month
+          in: query
+          schema:
+            type: integer
+            default: -1
+          description: Month filter (-1 for all months)
+      responses:
+        '200':
+          description: Team schedule
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#dailySchedule:
+    get:
+      operationId: getDailySchedule
+      summary: Get daily game schedule
+      tags: [Schedule]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: gamesperday
+        - name: start_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          example: '2023-01-01'
+        - name: end_date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          example: '2026-01-01'
+      responses:
+        '200':
+          description: Daily schedule data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#scorebar:
+    get:
+      operationId: getScorebar
+      summary: Get scorebar information (schedules and scores)
+      tags: [Schedule]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: scorebar
+        - name: numberofdaysback
+          in: query
+          schema:
+            type: integer
+            default: 1000
+        - name: numberofdaysahead
+          in: query
+          schema:
+            type: integer
+            default: 1000
+      responses:
+        '200':
+          description: Scorebar data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#teamsBySeason:
+    get:
+      operationId: getTeamsBySeason
+      summary: Get all teams for a given season
+      tags: [Teams]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: teamsbyseason
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: List of teams
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#roster:
+    get:
+      operationId: getRoster
+      summary: Get roster for a specific team
+      tags: [Teams]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: roster
+        - name: team_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 3
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Team roster
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#standings:
+    get:
+      operationId: getStandings
+      summary: Get league standings for a season
+      tags: [Teams]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewtype
+        - name: stat
+          in: query
+          required: true
+          schema:
+            type: string
+            const: conference
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            const: standings
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: League standings
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#allSkaters:
+    get:
+      operationId: getAllSkaters
+      summary: Get statistics for all skaters in the league
+      tags: [Skaters]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewfeed
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: players
+        - name: season
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: team
+          in: query
+          schema:
+            type: string
+            default: all
+        - name: position
+          in: query
+          required: true
+          schema:
+            type: string
+            const: skaters
+        - name: rookies
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: statsType
+          in: query
+          schema:
+            type: string
+            default: standard
+        - name: league_id
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 500
+        - name: sort
+          in: query
+          schema:
+            type: string
+            default: points
+        - name: lang
+          in: query
+          schema:
+            type: string
+            default: en
+      responses:
+        '200':
+          description: All skater statistics
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#skaterStatsByTeam:
+    get:
+      operationId: getSkaterStatsByTeam
+      summary: Get skater statistics by team
+      tags: [Skaters]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewtype
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            const: skaters
+        - name: league_id
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: team_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 3
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Skater statistics for a team
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#allGoalies:
+    get:
+      operationId: getAllGoalies
+      summary: Get statistics for all goalies in the league
+      tags: [Goalies]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewfeed
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: players
+        - name: season
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: team
+          in: query
+          schema:
+            type: string
+            default: all
+        - name: position
+          in: query
+          required: true
+          schema:
+            type: string
+            const: goalies
+        - name: rookies
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: statsType
+          in: query
+          schema:
+            type: string
+            default: standard
+        - name: league_id
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 500
+        - name: sort
+          in: query
+          schema:
+            type: string
+            default: gaa
+        - name: qualified
+          in: query
+          schema:
+            type: string
+            default: all
+        - name: lang
+          in: query
+          schema:
+            type: string
+            default: en
+      responses:
+        '200':
+          description: All goalie statistics
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#goalieStatsByTeam:
+    get:
+      operationId: getGoalieStatsByTeam
+      summary: Get goalie statistics by team
+      tags: [Goalies]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewtype
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            const: goalies
+        - name: league_id
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: team_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 3
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Goalie statistics for a team
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playerProfile:
+    get:
+      operationId: getPlayerProfile
+      summary: Get detailed player profile
+      tags: [Player Details]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: player
+        - name: category
+          in: query
+          required: true
+          schema:
+            type: string
+            const: profile
+        - name: player_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 32
+      responses:
+        '200':
+          description: Player profile data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playerMedia:
+    get:
+      operationId: getPlayerMedia
+      summary: Get media for a specific player
+      tags: [Player Details]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: player
+        - name: category
+          in: query
+          required: true
+          schema:
+            type: string
+            const: media
+        - name: player_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 32
+      responses:
+        '200':
+          description: Player media data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playerGameByGame:
+    get:
+      operationId: getPlayerGameByGame
+      summary: Get game-by-game statistics for a player
+      tags: [Player Details]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: player
+        - name: category
+          in: query
+          required: true
+          schema:
+            type: string
+            const: gamebygame
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: player_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 32
+      responses:
+        '200':
+          description: Player game-by-game statistics
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playerSeasonStats:
+    get:
+      operationId: getPlayerSeasonStats
+      summary: Get season and career statistics for a player
+      tags: [Player Details]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: player
+        - name: category
+          in: query
+          required: true
+          schema:
+            type: string
+            const: seasonstats
+        - name: player_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 32
+      responses:
+        '200':
+          description: Player season and career statistics
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playerMostRecentStats:
+    get:
+      operationId: getPlayerMostRecentStats
+      summary: Get most recent season statistics for a player
+      tags: [Player Details]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: player
+        - name: category
+          in: query
+          required: true
+          schema:
+            type: string
+            const: mostrecentseasonstats
+        - name: player_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 32
+      responses:
+        '200':
+          description: Most recent season statistics
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#leadingSkaters:
+    get:
+      operationId: getLeadingSkaters
+      summary: Get extended statistics for top skaters
+      tags: [League Leaders]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: combinedplayers
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            const: skaters
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Leading skater statistics
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#topScorers:
+    get:
+      operationId: getTopScorers
+      summary: Get extended statistics for top scorers
+      tags: [League Leaders]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewtype
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            const: topscorers
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: first
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: Offset for pagination
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        '200':
+          description: Top scorer statistics
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#leadingGoalies:
+    get:
+      operationId: getLeadingGoalies
+      summary: Get extended statistics for leading goalies
+      tags: [League Leaders]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: combinedplayers
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            const: goalies
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Leading goalie statistics
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#topGoalies:
+    get:
+      operationId: getTopGoalies
+      summary: Get extended statistics for top goalies
+      tags: [League Leaders]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewtype
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            const: topgoalies
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: first
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        '200':
+          description: Top goalie statistics
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playerStreaks:
+    get:
+      operationId: getPlayerStreaks
+      summary: Get player streaks for a season
+      tags: [Players]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewtype
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            const: streaks
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Player streak data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playerTransactions:
+    get:
+      operationId: getPlayerTransactions
+      summary: Get player transactions for a season
+      tags: [Players]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewtype
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            const: transactions
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Player transaction data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playerSearch:
+    get:
+      operationId: searchPlayers
+      summary: Search for players by name
+      tags: [Players]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: searchplayers
+        - name: search_term
+          in: query
+          required: true
+          schema:
+            type: string
+          example: Poulin
+      responses:
+        '200':
+          description: Player search results
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#gamePreview:
+    get:
+      operationId: getGamePreview
+      summary: Get preview information for a game
+      tags: [Games]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: gc
+        - name: tab
+          in: query
+          required: true
+          schema:
+            type: string
+            const: preview
+        - name: game_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 137
+      responses:
+        '200':
+          description: Game preview data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#gameClock:
+    get:
+      operationId: getGameClock
+      summary: Get official clock and basic info for a game
+      tags: [Games]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: gc
+        - name: tab
+          in: query
+          required: true
+          schema:
+            type: string
+            const: clock
+        - name: game_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 137
+      responses:
+        '200':
+          description: Game clock data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playByPlayShort:
+    get:
+      operationId: getPlayByPlayShort
+      summary: Get summarized play-by-play data for a game
+      tags: [Games]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: gc
+        - name: tab
+          in: query
+          required: true
+          schema:
+            type: string
+            const: pxp
+        - name: game_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 137
+      responses:
+        '200':
+          description: Summarized play-by-play data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playByPlayLong:
+    get:
+      operationId: getPlayByPlayVerbose
+      summary: Get detailed play-by-play data for a game
+      tags: [Games]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: gc
+        - name: tab
+          in: query
+          required: true
+          schema:
+            type: string
+            const: pxpverbose
+        - name: game_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 137
+      responses:
+        '200':
+          description: Verbose play-by-play data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#gameSummary:
+    get:
+      operationId: getGameSummary
+      summary: Get summary for a specific game
+      tags: [Games]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: gc
+        - name: tab
+          in: query
+          required: true
+          schema:
+            type: string
+            const: gamesummary
+        - name: game_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 137
+        - name: site_id
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: lang
+          in: query
+          schema:
+            type: string
+            default: en
+      responses:
+        '200':
+          description: Game summary data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#playoffBrackets:
+    get:
+      operationId: getPlayoffBrackets
+      summary: Get playoff bracket information
+      tags: [Playoffs]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: modulekit
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: brackets
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 3
+      responses:
+        '200':
+          description: Playoff bracket data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#scorebarBootstrap:
+    get:
+      operationId: getScorebarBootstrap
+      summary: Get bootstrap configuration for scorebar
+      tags: [Bootstrap]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewfeed
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: bootstrap
+        - name: season
+          in: query
+          schema:
+            type: string
+            default: latest
+        - name: pageName
+          in: query
+          required: true
+          schema:
+            type: string
+            const: scorebar
+        - name: site_id
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: lang
+          in: query
+          schema:
+            type: string
+            default: en
+      responses:
+        '200':
+          description: Scorebar bootstrap configuration
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /feed/index.php#gameSummaryBootstrap:
+    get:
+      operationId: getGameSummaryBootstrap
+      summary: Get bootstrap configuration for game summary
+      tags: [Bootstrap]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/key'
+        - $ref: '#/components/parameters/client_code'
+        - name: feed
+          in: query
+          required: true
+          schema:
+            type: string
+            const: statviewfeed
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            const: bootstrap
+        - name: season
+          in: query
+          schema:
+            type: string
+            default: 'null'
+        - name: pageName
+          in: query
+          required: true
+          schema:
+            type: string
+            const: game-summary
+        - name: site_id
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: lang
+          in: query
+          schema:
+            type: string
+            default: en
+      responses:
+        '200':
+          description: Game summary bootstrap configuration
+          content:
+            application/json:
+              schema:
+                type: object
+
+  # ──────────────────────────────────────────────
+  # Firebase API
+  # ──────────────────────────────────────────────
+
+  /svf/pwhl.json:
+    get:
+      operationId: getAllLiveGameData
+      summary: Get all real-time data for current games
+      tags: [Firebase - Live Data]
+      servers:
+        - url: https://leaguestat-b9523.firebaseio.com
+      parameters:
+        - $ref: '#/components/parameters/firebase_auth'
+        - $ref: '#/components/parameters/firebase_key'
+      responses:
+        '200':
+          description: All live game data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /svf/pwhl/runningclock.json:
+    get:
+      operationId: getRunningClock
+      summary: Get running clock data for active games
+      tags: [Firebase - Clock]
+      servers:
+        - url: https://leaguestat-b9523.firebaseio.com
+      parameters:
+        - $ref: '#/components/parameters/firebase_auth'
+      responses:
+        '200':
+          description: Running clock data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /svf/pwhl/publishedclock.json:
+    get:
+      operationId: getPublishedClock
+      summary: Get published clock data for active games
+      tags: [Firebase - Clock]
+      servers:
+        - url: https://leaguestat-b9523.firebaseio.com
+      parameters:
+        - $ref: '#/components/parameters/firebase_auth'
+      responses:
+        '200':
+          description: Published clock data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /svf/pwhl/faceoffs.json:
+    get:
+      operationId: getFaceoffs
+      summary: Get faceoff data from active games
+      tags: [Firebase - Events]
+      servers:
+        - url: https://leaguestat-b9523.firebaseio.com
+      parameters:
+        - $ref: '#/components/parameters/firebase_auth'
+      responses:
+        '200':
+          description: Faceoff data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /svf/pwhl/goals.json:
+    get:
+      operationId: getGoals
+      summary: Get goal data from active games
+      tags: [Firebase - Events]
+      servers:
+        - url: https://leaguestat-b9523.firebaseio.com
+      parameters:
+        - $ref: '#/components/parameters/firebase_auth'
+      responses:
+        '200':
+          description: Goal data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /svf/pwhl/penalties.json:
+    get:
+      operationId: getPenalties
+      summary: Get penalty data from active games
+      tags: [Firebase - Events]
+      servers:
+        - url: https://leaguestat-b9523.firebaseio.com
+      parameters:
+        - $ref: '#/components/parameters/firebase_auth'
+      responses:
+        '200':
+          description: Penalty data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /svf/pwhl/shotssummary.json:
+    get:
+      operationId: getShotsSummary
+      summary: Get shot summary data from active games
+      tags: [Firebase - Events]
+      servers:
+        - url: https://leaguestat-b9523.firebaseio.com
+      parameters:
+        - $ref: '#/components/parameters/firebase_auth'
+      responses:
+        '200':
+          description: Shot summary data
+          content:
+            application/json:
+              schema:
+                type: object
+
+  # ──────────────────────────────────────────────
+  # Mobile Site / Formatted Data
+  # ──────────────────────────────────────────────
+
+  /components/calendar/ical_add_games.php:
+    get:
+      operationId: getCalendarFeed
+      summary: Download iCal game calendar for a season
+      tags: [Mobile Site]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/client_code'
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: iCal calendar file
+          content:
+            text/calendar:
+              schema:
+                type: string
+
+  /media/pwhl/pwhl/index.php#standings:
+    get:
+      operationId: getMediaStandings
+      summary: Get formatted team standings
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - name: step
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - name: sub
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 0
+        - name: season_id
+          in: query
+          schema:
+            type: integer
+          example: 5
+        - name: order
+          in: query
+          schema:
+            type: string
+            default: overall
+      responses:
+        '200':
+          description: Formatted standings page
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /download.php:
+    get:
+      operationId: getDailyReport
+      summary: Download the daily report
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - $ref: '#/components/parameters/client_code'
+        - name: file_path
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - daily-report/daily-report.html
+              - daily-report/daily-report.pdf
+      responses:
+        '200':
+          description: Daily report file
+          content:
+            text/html:
+              schema:
+                type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /media/pwhl/pwhl/index.php#seasonScheduleReport:
+    get:
+      operationId: getSeasonScheduleReport
+      summary: Get formatted season schedule for a team
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - name: step
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - name: sub
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 9
+        - $ref: '#/components/parameters/format'
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: team
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 3
+      responses:
+        '200':
+          description: Season schedule report
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /media/pwhl/pwhl/index.php#playerGameByGameReport:
+    get:
+      operationId: getPlayerGameByGameReport
+      summary: Get player game-by-game report for a team
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - name: step
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - name: sub
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 11
+        - $ref: '#/components/parameters/format'
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: team
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 3
+      responses:
+        '200':
+          description: Player game-by-game report
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /media/pwhl/pwhl/index.php#rosterReport:
+    get:
+      operationId: getRosterReport
+      summary: Get formatted roster for a team
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - name: step
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - name: sub
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - $ref: '#/components/parameters/format'
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: team
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 3
+      responses:
+        '200':
+          description: Roster report
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /media/pwhl/pwhl/index.php#headToHead:
+    get:
+      operationId: getHeadToHead
+      summary: Get head-to-head records for two teams
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - name: step
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - name: sub
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 13
+        - $ref: '#/components/parameters/format'
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+        - name: team
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: First team ID
+          example: 3
+        - name: second_team
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Second team ID
+          example: 5
+      responses:
+        '200':
+          description: Head-to-head report
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /media/pwhl/pwhl/index.php#playerStatsByTeam:
+    get:
+      operationId: getPlayerStatsByTeamReport
+      summary: Get player stats by team report
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - name: step
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - name: sub
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 1
+        - $ref: '#/components/parameters/format'
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Player stats by team report
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /media/pwhl/pwhl/index.php#overallTeamRecords:
+    get:
+      operationId: getOverallTeamRecords
+      summary: Get detailed team records for a season
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - name: step
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - name: sub
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 10
+        - $ref: '#/components/parameters/format'
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Overall team records report
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /media/pwhl/pwhl/index.php#teamGameHighsLows:
+    get:
+      operationId: getTeamGameHighsLows
+      summary: Get game records (most goals, saves, etc.)
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - name: step
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - name: sub
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 12
+        - $ref: '#/components/parameters/format'
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Team game highs and lows report
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /media/pwhl/pwhl/index.php#attendanceReport:
+    get:
+      operationId: getAttendanceReport
+      summary: Get attendance report for a season
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - name: step
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - name: sub
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 15
+        - $ref: '#/components/parameters/format'
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Attendance report
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /media/pwhl/pwhl/index.php#hatTricksShutouts:
+    get:
+      operationId: getHatTricksShutouts
+      summary: Get hat trick and shutout records
+      tags: [Media Access]
+      servers:
+        - url: https://lscluster.hockeytech.com
+      parameters:
+        - name: step
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 4
+        - name: sub
+          in: query
+          required: true
+          schema:
+            type: integer
+            const: 16
+        - $ref: '#/components/parameters/format'
+        - name: season_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          example: 5
+      responses:
+        '200':
+          description: Hat tricks and shutouts report
+          content:
+            text/html:
+              schema:
+                type: string
+
+components:
+  parameters:
+    key:
+      name: key
+      in: query
+      required: true
+      description: HockeyTech API key
+      schema:
+        type: string
+        default: 446521baf8c38984
+
+    client_code:
+      name: client_code
+      in: query
+      required: true
+      description: Client code for the PWHL league
+      schema:
+        type: string
+        default: pwhl
+
+    firebase_auth:
+      name: auth
+      in: query
+      required: true
+      description: Firebase authentication token
+      schema:
+        type: string
+        default: uwM69pPkdUhb0UuVAxM8IcA6pBAzATAxOc8979oJ
+
+    firebase_key:
+      name: key
+      in: query
+      description: Firebase API key
+      schema:
+        type: string
+        default: AIzaSyBVn0Gr6zIFtba-hQy3StkifD8bb7Hi68A
+
+    format:
+      name: format
+      in: query
+      description: Output format for media reports
+      schema:
+        type: string
+        enum: [HTML, CSV, TAB, Word2000]
+        default: HTML
