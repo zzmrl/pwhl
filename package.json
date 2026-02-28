@@ -1,0 +1,13 @@
+{
+  "name": "pwhl",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@openapitools/openapi-generator-cli": "^2.30.0",
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
