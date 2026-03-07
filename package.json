@@ -3,9 +3,14 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "generate": "openapi-ts"
+  },
   "devDependencies": {
-    "@openapitools/openapi-generator-cli": "^2.30.0",
-    "@types/bun": "latest"
+    "@hey-api/client-fetch": "^0.13.1",
+    "@hey-api/openapi-ts": "^0.93.1",
+    "@types/bun": "latest",
+    "prettier": "^3.8.1"
   },
   "peerDependencies": {
     "typescript": "^5"
