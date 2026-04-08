@@ -4,11 +4,10 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "generate": "openapi-ts"
+    "generate": "openapi-generator-cli generate"
   },
   "devDependencies": {
-    "@hey-api/client-fetch": "^0.13.1",
-    "@hey-api/openapi-ts": "^0.93.1",
+    "@openapitools/openapi-generator-cli": "^2.15.3",
     "@types/bun": "latest",
     "prettier": "^3.8.1"
   },

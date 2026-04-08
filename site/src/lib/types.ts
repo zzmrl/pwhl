@@ -61,3 +61,7 @@ export interface ResolvedEndpoint {
 	operation: OASOperation;
 	params: OASParameter[];
 }
+
+export interface EndpointDoc extends ResolvedEndpoint {
+	snippet: string; // shiki-highlighted HTML
+}

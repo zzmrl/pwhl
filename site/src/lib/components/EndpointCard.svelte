@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { ResolvedEndpoint, OASParameter } from '$lib/types';
+	import type { EndpointDoc, OASParameter } from '$lib/types';
 
-	let { endpoint }: { endpoint: ResolvedEndpoint } = $props();
+	let { endpoint }: { endpoint: EndpointDoc } = $props();
 
 	// Display path without the #fragment; show fragment as a badge
 	const displayPath = $derived(
@@ -48,7 +48,9 @@
 				</div>
 				<p class="mt-0.5 text-sm font-medium">{endpoint.operation.summary}</p>
 				{#if endpoint.operation.description}
-					<p class="mt-0.5 line-clamp-2 text-xs text-base-content/50">{endpoint.operation.description}</p>
+					<p class="mt-0.5 line-clamp-2 text-xs text-base-content/50">
+						{endpoint.operation.description}
+					</p>
 				{/if}
 			</div>
 			{#if visibleParams.length > 0}
@@ -65,7 +67,9 @@
 				<p class="mb-0.5 text-xs uppercase tracking-wide text-base-content/40">Server</p>
 				<code class="text-xs text-primary">{endpoint.operation.servers[0].url}</code>
 				{#if endpoint.operation.servers[0].description}
-					<span class="ml-2 text-xs text-base-content/40">— {endpoint.operation.servers[0].description}</span>
+					<span class="ml-2 text-xs text-base-content/40">
+						— {endpoint.operation.servers[0].description}
+					</span>
 				{/if}
 			</div>
 		{/if}
@@ -86,7 +90,7 @@
 
 		<!-- User-configurable parameters -->
 		{#if visibleParams.length > 0}
-			<div>
+			<div class="mb-6">
 				<p class="mb-2 text-xs uppercase tracking-wide text-base-content/40">Parameters</p>
 				<div class="overflow-x-auto">
 					<table class="table table-xs">
@@ -127,7 +131,15 @@
 				</div>
 			</div>
 		{:else if constParams.length === 0}
-			<p class="text-xs italic text-base-content/40">No user-configurable parameters.</p>
+			<p class="mb-6 text-xs italic text-base-content/40">No user-configurable parameters.</p>
 		{/if}
+
+		<!-- TypeScript usage snippet -->
+		<div>
+			<p class="mb-2 text-xs uppercase tracking-wide text-base-content/40">TypeScript</p>
+			<div class="shiki-wrap overflow-hidden rounded-lg text-sm [&_pre]:overflow-x-auto [&_pre]:p-4">
+				{@html endpoint.snippet}
+			</div>
+		</div>
 	</div>
 </div>
