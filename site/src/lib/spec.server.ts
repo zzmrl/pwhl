@@ -1,17 +1,8 @@
-import { readFileSync } from "fs";
-import { resolve } from "path";
-import yaml from "js-yaml";
+import spec from "../../../openapi.yaml";
 import type { OASSpec, OASParameter, OASRef, ResolvedEndpoint } from "./types";
 
-let cached: OASSpec | null = null;
-
 export function getSpec(): OASSpec {
-  if (cached) return cached;
-  // openapi.yaml lives one level above the site/ directory
-  const specPath = resolve(process.cwd(), "../openapi.yaml");
-  const content = readFileSync(specPath, "utf-8");
-  cached = yaml.load(content) as OASSpec;
-  return cached;
+  return spec as OASSpec;
 }
 
 export function resolveParam(
